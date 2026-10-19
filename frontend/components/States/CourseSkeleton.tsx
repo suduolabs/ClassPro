@@ -1,1 +1,1 @@
- 
+export const courseSkeletonPlaceholder = true;

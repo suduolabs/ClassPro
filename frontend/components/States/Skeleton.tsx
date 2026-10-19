@@ -1,1 +1,1 @@
- 
+export const skeletonPlaceholder = true;
