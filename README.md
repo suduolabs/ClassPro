@@ -152,6 +152,13 @@ bun run lint
 bun run build:frontend
 ```
 
+`bun run lint` uses [oxlint](https://oxc.rs/docs/guide/usage/linter.html), configured in
+`.oxlintrc.json`. Use `bun run lint:fix` to apply safe fixes. Formatting uses
+[oxfmt](https://oxc.rs/docs/guide/usage/formatter.html), configured in `.oxfmtrc.json` to
+mirror the existing Prettier settings: `bun run format` formats and
+`bun run format:check` checks without writing. The previous ESLint command is still
+available as `bun run lint:eslint` (it runs `frontend`'s own `lint` script).
+
 Supabase credentials are optional for building the frontend. Saving optional
 hours returns HTTP 503 until persistence is configured.
 
