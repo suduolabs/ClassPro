@@ -1,6 +1,6 @@
 {
   "name": "classpro-frontend",
-  "version": "3.1.2",
+  "version": "3.1.3",
   "private": true,
   "packageManager": "bun@1.2.21",
   "scripts": {
