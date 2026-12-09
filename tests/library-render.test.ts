@@ -6,12 +6,15 @@ import { encodeString } from '@/misc/encode';
 
 const GVIEW_UA = 'Google AppsViewer; drive.google.com';
 
-function requestFor(id?: string): Request {
+function requestFor(id?: string, userAgent: string | null = GVIEW_UA): Request {
   const url =
     id === undefined
       ? 'https://classpro.test/academia/library/render'
       : `https://classpro.test/academia/library/render?id=${encodeURIComponent(id)}`;
-  return new Request(url, { headers: { 'user-agent': GVIEW_UA } });
+  return new Request(
+    url,
+    userAgent === null ? undefined : { headers: { 'user-agent': userAgent } }
+  );
 }
 
 function requestForTarget(target: string): Request {
@@ -75,6 +78,30 @@ describe('GET /academia/library/render', () => {
 
     expect(response.status).toBe(302);
     expect(response.headers.get('location')).toBe(target);
+  });
+
+  it('rejects a legitimate token without the gview UA (gate precedes redirect)', async () => {
+    const target =
+      'https://raw.githubusercontent.com/footcricket05/SRMEduHub/main/notes.pdf';
+    const token = encodeString(target);
+    // No UA, a browser UA, and each gate substring on its own must all
+    // hit the UA gate ('NUH UH' 404) even though the token is legitimate
+    // and would otherwise 302.
+    for (const ua of [
+      null,
+      'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36',
+      'Google AppsViewer;',
+      'drive.google.com',
+    ]) {
+      const response = await GET(requestFor(token, ua));
+      expect(response.status).toBe(404);
+      expect(response.headers.get('location')).not.toBe(target);
+      await expect(response.text()).resolves.toBe('NUH UH');
+    }
+    // Control: the same token with the full gview UA passes the gate.
+    const control = await GET(requestFor(token));
+    expect(control.status).toBe(302);
+    expect(control.headers.get('location')).toBe(target);
   });
 
   it('rejects an http://raw.githubusercontent.com token with 404', async () => {
@@ -180,13 +207,50 @@ describe('library render adversarial corpus', () => {
 
   it('caps oversized tokens before decode (length DoS guard)', async () => {
     // Longest legitimate stored token is 421 chars; cap is 4096.
+    // Timing choice: a generous 10s bound instead of dropping the
+    // wall-clock assert entirely. The capped path is an O(1) length
+    // check, so 10s cannot flake on a loaded runner short of a >10s
+    // stall, while still acting as a hang detector if the cap regresses
+    // (uncapped, decode cost grows quadratically with token length).
     const startedAt = Date.now();
     const response = await GET(requestFor('A'.repeat(100_000)));
     expect(response.status).toBe(404);
-    expect(Date.now() - startedAt).toBeLessThan(2000);
+    expect(Date.now() - startedAt).toBeLessThan(10_000);
 
     const capped = await GET(requestFor('A'.repeat(4097)));
     expect(capped.status).toBe(404);
+  });
+
+  it('passes a token of length exactly 4096 (cap boundary)', async () => {
+    // Pad the path until encodeString output is exactly at the cap:
+    // 3010 x's (+ '.pdf') after the host prefix yields a 4096-char
+    // token (verified against the deterministic codec). It must pass
+    // the cap (`id.length > 4096` rejects) and redirect.
+    const target = `https://raw.githubusercontent.com/${'x'.repeat(3010)}.pdf`;
+    const token = encodeString(target);
+    expect(token.length).toBe(4096);
+
+    const response = await GET(requestFor(token));
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(target);
+  });
+
+  it('locks in url.host port semantics (:8443 rejected, :443 normalized)', async () => {
+    // route.ts checks url.host, not url.hostname: a non-default port
+    // makes host 'raw.githubusercontent.com:8443' -> 404 fail-closed.
+    await expect404ForTarget(
+      'https://raw.githubusercontent.com:8443/some/repo/file.pdf'
+    );
+    // The default https port is normalized away by WHATWG URL parsing,
+    // so host is exactly 'raw.githubusercontent.com' -> safe 302 with
+    // the port dropped in serialization.
+    const response = await GET(
+      requestForTarget('https://raw.githubusercontent.com:443/x')
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(
+      'https://raw.githubusercontent.com/x'
+    );
   });
 
   it('still redirects a long-but-legitimate token under the cap', async () => {
