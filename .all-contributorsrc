@@ -65,6 +65,15 @@
       "contributions": [
         "data"
       ]
+    },
+    {
+      "login": "arpitjain099",
+      "name": "Arpit Jain",
+      "avatar_url": "https://avatars.githubusercontent.com/u/3242828?v=4",
+      "profile": "https://github.com/arpitjain099",
+      "contributions": [
+        "security"
+      ]
     }
   ],
   "repoType": "github"

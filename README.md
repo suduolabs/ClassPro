@@ -191,6 +191,7 @@ This project was intended to show the timetable and attendance. but it grew and 
       <td align="center" valign="top" width="14.28%"><a href="https://portfolio-debaditya.vercel.app/"><img src="https://avatars.githubusercontent.com/u/123065261?v=4?s=100" width="100px;" alt="Debaditya Malakar"/><br /><sub><b>Debaditya Malakar</b></sub></a><br /><a href="#design-DebadityaMalakar" title="Design">🎨</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/Aakarsh-Kumar"><img src="https://avatars.githubusercontent.com/u/72206467?v=4?s=100" width="100px;" alt="Aakarsh Kumar"/><br /><sub><b>Aakarsh Kumar</b></sub></a><br /><a href="https://github.com/Rahuletto/ClassPro/commits?author=Aakarsh-Kumar" title="Code">💻</a> <a href="https://github.com/Rahuletto/ClassPro/issues?q=author%3AAakarsh-Kumar" title="Bug reports">🐛</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/harsshhan"><img src="https://avatars.githubusercontent.com/u/146644928?v=4?s=100" width="100px;" alt="HARSHAN A M"/><br /><sub><b>HARSHAN A M</b></sub></a><br /><a href="#data-harsshhan" title="Data">🔣</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/arpitjain099"><img src="https://avatars.githubusercontent.com/u/3242828?v=4?s=100" width="100px;" alt="Arpit Jain"/><br /><sub><b>Arpit Jain</b></sub></a><br /><a href="#security-arpitjain099" title="Security">🔒</a></td>
     </tr>
   </tbody>
 </table>
