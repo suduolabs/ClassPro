@@ -1,3 +1,5 @@
+import { NextResponse } from "next/server";
+
 import { decodeString } from "@/misc/encode";
 
 export async function GET(req: Request) {
@@ -31,7 +33,7 @@ export async function GET(req: Request) {
 	if (url.protocol !== "https:" || url.host !== "raw.githubusercontent.com")
 		return new Response("Not Found", { status: 404 });
 
-	return Response.redirect(url.toString());
+	return NextResponse.redirect(url, 302);
 }
 
 export const runtime = "edge";
